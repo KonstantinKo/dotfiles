@@ -42,7 +42,7 @@ Keep bodies harness-neutral. Only put an adapter in a per-tool folder when that 
 different format.
 
 The work `html-communication` skill overrides the shared version in every work home,
-including Cursor, and publishes through `artifacts.doinstruct.dev`.
+including Cursor, and publishes through `artifacts.doinstruct.tools` (Backstage Artifacts, `artifact` CLI).
 Game homes retain the shared publishing workflow. Same-name skills are linked in
 scope order: shared, work, then company-account or harness-specific overrides.
 
