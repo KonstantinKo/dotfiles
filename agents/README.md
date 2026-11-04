@@ -41,8 +41,10 @@ writes OpenCode's `AGENTS.md` with that section replaced by `games/opencode/MODE
 Keep bodies harness-neutral. Only put an adapter in a per-tool folder when that harness needs a
 different format.
 
-The work `html-communication` skill overrides the shared version in every work home,
-including Cursor, and publishes through `artifacts.doinstruct.tools` (Backstage Artifacts, `artifact` CLI).
+The work `html-communication` skill overrides the shared version in `~/.claude`, `~/.codex`
+and Cursor, and publishes through `artifacts.doinstruct.tools` (Backstage Artifacts, `artifact` CLI).
+The company-account homes (`~/.claude-di`, `~/.codex-di`) get no local copy: they load
+`html-artifacts` from the doinstruct Skills library over the backstage MCP server.
 Game homes retain the shared publishing workflow. Same-name skills are linked in
 scope order: shared, work, then company-account or harness-specific overrides.
 

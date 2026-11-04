@@ -109,7 +109,7 @@ class InstallTests(unittest.TestCase):
         work = fixture / 'agents/work/skills' / skill
         self.assertTrue(shared.is_dir())
         self.assertTrue(work.is_dir())
-        target = self.home / '.claude-di/skills' / skill
+        target = self.home / '.claude/skills' / skill
         target.parent.mkdir(parents=True)
         target.symlink_to(work)
         command = ['/bin/bash', str(fixture / 'install.sh'), '--offline', '--workspaces',
@@ -120,7 +120,9 @@ class InstallTests(unittest.TestCase):
             self.assertFalse((work / skill).is_symlink())
             self.assertFalse((shared / skill).is_symlink())
             self.assertTrue((self.home / '.config/dotfiles/links.tsv').is_file())
-        backups = list((self.home / '.dotfiles-backup').glob('*/.claude-di/skills/' + skill + '*'))
+            for home in ('.claude-di', '.codex-di'):
+                self.assertFalse((self.home / home / 'skills' / skill).exists())
+        backups = list((self.home / '.dotfiles-backup').glob('*/.claude/skills/' + skill + '*'))
         self.assertGreaterEqual(len(backups), 4)
         self.assertEqual({path.readlink() for path in backups}, {work, shared})
 

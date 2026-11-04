@@ -302,6 +302,16 @@ if selected work; then
   link_children "$A/work/skills" "${WORK_SKILL_DIRS[@]}"
   link_children "$A/work/di/skills" "${DI_HOMES[@]/%//skills}"
   [ ! -d "$A/work/cursor/skills" ] || link_children "$A/work/cursor/skills" "$CURSOR/skills"
+  # Company-account homes load these from the doinstruct Skills library over MCP.
+  for home in "${DI_HOMES[@]}"; do
+    for skill in html-communication; do
+      link="$home/skills/$skill"
+      [ -L "$link" ] || continue
+      case "$(readlink "$link")" in
+        "$A"/*) rm "$link"; echo "unlinked $link (served by the Skills library)" ;;
+      esac
+    done
+  done
 fi
 if selected games; then
   link_children "$A/games/skills" "${GAMES_SKILL_DIRS[@]}"

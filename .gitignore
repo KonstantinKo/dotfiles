@@ -6,3 +6,6 @@ node_modules/
 
 # Python validation artifacts
 __pycache__/
+
+# Machine-local agent instructions
+*.local.md

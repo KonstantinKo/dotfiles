@@ -1,6 +1,6 @@
 # Work instructions
 
-Read `~/.agents/AGENTS.md` for shared global preferences if it is not already loaded, then apply these work-only rules.
+Read `~/.agents/AGENTS.md` for shared global preferences if it is not already loaded, then apply these work-only rules. Also read `~/dotfiles/agents/work/AGENTS.local.md` if it exists and is not already loaded; it holds machine-local rules.
 
 ## Delegation & verification
 
