@@ -33,9 +33,16 @@ updated with this skill to the company service, including in Auto mode.
 
 Re-publishing the same absolute path updates the same URL; `--new` makes a
 separate artifact, `--id <id-or-url>` updates a given one. Artifacts expire
-14 days after the owner last opened, downloaded or updated them; pass
+14 days after they were last opened, downloaded or updated; pass
 `--ttl <days>` (1 to 90) when the user asks for another span. `artifact list`
 shows them; `artifact delete <url>` deletes one when asked.
+
+Artifacts are private to their owner unless shared, and never public. When the
+user asks for others to read one, share it with the colleagues they name
+(`--share-with <emails>` on publish, or `artifact share <url> --with <emails>`),
+or, only when they say so, with everyone signed in (`--everyone`).
+`artifact unshare <url>` makes it private again. MCP: `access` and `people` on
+`artifacts_publish` or `artifacts_share`.
 
 If authentication is required, the CLI opens a browser to approve the sign-in
 with Google; ask the user to approve it, then continue. If `artifact` is
