@@ -11,5 +11,6 @@
   "theme": "auto",
   "terminalProgressBarEnabled": false,
   "agentPushNotifEnabled": true,
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "claudeMdExcludes": ["**/.claude/CLAUDE.md", "**/.claude/rules/**"]
 }
