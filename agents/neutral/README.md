@@ -9,8 +9,8 @@ it starts in: the nearest folder holding `.agent-workspace` (see `link_workspace
 This folder holds only what the homes need to run:
 
 - `claude/settings.json` — linked as the home's `settings.json`: UI and harness preferences.
-  `claudeMdExcludes` skips `.claude/CLAUDE.md` and `.claude/rules/` in parent folders: Claude
-  reads them up to `/`, which would pull `~/.claude/CLAUDE.md` (the work instructions) into every
+  `claudeMdExcludes` skips `.claude/CLAUDE.md`, `.claude/AGENTS.md` and `.claude/rules/` in parent
+  folders: Claude reads them up to `/`, which would pull `~/.claude/` (the work instructions) into every
   session under the home folder. Workspaces keep their `CLAUDE.md` at the folder root.
 - `codex/config.toml` — seeded once as the home's `config.toml`: the workspace root marker
   (`project_root_markers`) and harness preferences. Codex adds trust entries afterwards.

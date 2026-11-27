@@ -12,5 +12,5 @@
   "terminalProgressBarEnabled": false,
   "agentPushNotifEnabled": true,
   "voiceEnabled": true,
-  "claudeMdExcludes": ["**/.claude/CLAUDE.md", "**/.claude/rules/**"]
+  "claudeMdExcludes": ["**/.claude/CLAUDE.md", "**/.claude/AGENTS.md", "**/.claude/rules/**"]
 }
