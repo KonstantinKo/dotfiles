@@ -205,3 +205,6 @@ confessing-scripture-dev() {
 
 # direnv loads repo-local .envrc files after explicit `direnv allow`.
 if command -v direnv >/dev/null; then eval "$(direnv hook zsh)"; fi
+
+# opencode
+export PATH=/Users/konstantin/.opencode/bin:$PATH
