@@ -6,7 +6,6 @@
     "defaultMode": "auto"
   },
   "model": "opus[1m]",
-  "outputStyle": "Concise",
   "deniedMcpServers": [
     {
       "serverName": "claude.ai Crowdin"
@@ -152,10 +151,14 @@
       }
     }
   },
+  "outputStyle": "Concise",
   "effortLevel": "xhigh",
   "modelSettings": {
     "claude-fable-5-1": {
       "effortLevel": "high"
+    },
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
     }
   },
   "tui": "fullscreen",
