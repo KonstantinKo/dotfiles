@@ -91,3 +91,17 @@ Record the asset revision, camera/settings, evidence paths, current stage and de
 Keep resumable states distinct: **working** is the current trial; **retained** is the chosen recoverable baseline, possibly still deficient; **verified** names the exact revision, criterion, evidence and reviewer/check that passed; **user-accepted** records an explicit user selection and its scope. A retained model may have verified export but unverified resemblance. Acceptance of a reference is not acceptance of its reconstruction. Preserve the last retained source and evidence until a replacement is reviewed; invalidate affected checks after changes rather than inheriting old passes.
 
 A batch return needs only the source revision/checkpoint, changed scope, matched and diagnostic evidence paths, observed gains/regressions, fit-versus-validation limits, unresolved leading discrepancy and recommended next action. Include reproducible camera/check settings or links. The supervisor should inspect raw reference/render evidence and relevant independent checks, not adopt the worker's verdict or amount of work as proof. Resume from the recorded assignment and retained baseline; do not silently select the newest file or restart concept selection.
+
+## Long iteration lessons
+
+Learned over weeks of multi-worker scene and kit iteration; they apply to any long concept-matching effort.
+
+- **Inherit before building.** Start a new subject from the best existing project stack (look, materials, capture, review) and prove the inherited look with one matched render before changing anything. Partial copies of a look regress.
+- **Largest visible lever first.** Light and colour grade, shared materials, backdrop and density usually beat ornament. Each iteration should change something visible at thumbnail size in its main views.
+- **Ratchet adoption.** Treat a candidate as named components. Keep what the reviewer rates better or neutral, revert only what lost, and adopt when the candidate beats the retained version on paired comparison without a material drop in any required view. A quality gate defines done; it never blocks adopting an improvement.
+- **Refine, never restart.** Build each new attempt on the best prior candidate. Record praised parts of losing candidates so they can be recombined later.
+- **Plateau means method change.** When scores sit flat for three iterations or the same complaint repeats, change representation, source or detail scale instead of tuning further.
+- **Measure what the player sees.** Validate the review setup against the shipping renderer, import settings, post-processing and lighting. Use the same blind reviewer for both images of a pair; absolute scores from different reviewers or sessions do not compare. Score the whole subject each iteration.
+- **Proportional verification.** Visual exploration needs eyes and targeted functional checks; hash ledgers and freeze proofs belong to release candidates or failing checks.
+- **Keep going.** In autonomous long-running work, end a turn only at the goal or when blocked on the user; decide answerable questions, log the decision and continue.
+- **Durable records.** Persist rules received in chat into the project's process docs, and keep evidence and candidates out of temporary storage.
