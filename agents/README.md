@@ -19,8 +19,8 @@ slash commands), `prompts/*.md` (Codex custom prompts), plus per-tool config fil
 - `AGENTS.md` holds shared global preferences and is linked at `~/.agents/AGENTS.md`;
   `CLAUDE.md` imports it for broad use. `work/AGENTS.md` loads those preferences and adds
   work-only skill rules in the work homes. `work/CLAUDE.md` imports both files for Claude.
-  `games/AGENTS.md` and `games/CLAUDE.md` are linked into the games workspace folder instead of a
-  home; `games/CLAUDE.md` imports `AGENTS.md`.
+  `games/AGENTS.md` is linked into the games workspace folder as both `AGENTS.md` and `CLAUDE.md`
+  (Claude blocks `@` imports that resolve outside the workspace).
 - `work/skills/_archive/` keeps retired skills tracked but unlinked.
 - `games/vendor.txt` lists third-party skills (`<owner/repo> <path>`); `make` shallow-clones the
   repo into `~/.cache/dotfiles/vendor/` and links the listed folders. Update with

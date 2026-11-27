@@ -12,5 +12,7 @@
   "terminalProgressBarEnabled": false,
   "agentPushNotifEnabled": true,
   "voiceEnabled": true,
+  "syncClaudeAiSkills": false,
+  "disableClaudeAiConnectors": true,
   "claudeMdExcludes": ["**/.claude/CLAUDE.md", "**/.claude/AGENTS.md", "**/.claude/rules/**"]
 }

@@ -12,8 +12,10 @@ This folder holds only what the homes need to run:
   `claudeMdExcludes` skips `.claude/CLAUDE.md`, `.claude/AGENTS.md` and `.claude/rules/` in parent
   folders: Claude reads them up to `/`, which would pull `~/.claude/` (the work instructions) into every
   session under the home folder. Workspaces keep their `CLAUDE.md` at the folder root.
+  `syncClaudeAiSkills` and `disableClaudeAiConnectors` keep claude.ai skills and connectors out.
 - `codex/config.toml` — seeded once as the home's `config.toml`: the workspace root marker
-  (`project_root_markers`) and harness preferences. Codex adds trust entries afterwards.
+  (`project_root_markers`), `features.apps = false` (no ChatGPT apps) and harness preferences.
+  Codex adds trust entries afterwards.
 
 Never add `AGENTS.md`, `CLAUDE.md`, `skills/`, `commands/`, `prompts/` or MCP servers here,
 and keep models, approval and sandbox modes out of these files. Anything placed here

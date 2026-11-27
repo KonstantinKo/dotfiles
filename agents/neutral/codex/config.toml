@@ -13,6 +13,8 @@ status_line = ["model-with-reasoning", "current-dir", "context-used", "five-hour
 status_line_use_colors = true
 
 [features]
+# ChatGPT apps (connectors) are account-wide; workspaces add MCP servers instead.
+apps = false
 rmcp_client = true
 child_agents_md = true
 multi_agent = true

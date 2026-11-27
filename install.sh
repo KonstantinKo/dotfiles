@@ -308,7 +308,10 @@ link_workspace() {
   mkdir -p "$root"
   [ -e "$root/.agent-workspace" ] || { : > "$root/.agent-workspace"; echo "marked  $root"; }
   [ ! -f "$src/AGENTS.md" ] || safe_symlink "$src/AGENTS.md" "$root/AGENTS.md"
-  [ ! -f "$src/CLAUDE.md" ] || safe_symlink "$src/CLAUDE.md" "$root/CLAUDE.md"
+  # Claude blocks @imports that resolve outside the workspace, so CLAUDE.md links to
+  # the AGENTS.md file itself unless the workspace has its own.
+  if [ -f "$src/CLAUDE.md" ]; then safe_symlink "$src/CLAUDE.md" "$root/CLAUDE.md"
+  elif [ -f "$src/AGENTS.md" ]; then safe_symlink "$src/AGENTS.md" "$root/CLAUDE.md"; fi
   [ ! -f "$src/claude/settings.json" ] || safe_symlink "$src/claude/settings.json" "$root/.claude/settings.json"
   [ ! -f "$src/claude/mcp.json" ] || safe_symlink "$src/claude/mcp.json" "$root/.mcp.json"
   [ ! -f "$src/codex/config.toml" ] || safe_symlink "$src/codex/config.toml" "$root/.codex/config.toml"
