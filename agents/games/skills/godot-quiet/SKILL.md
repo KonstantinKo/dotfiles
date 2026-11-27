@@ -53,7 +53,8 @@ get_tree().quit()
 
 - Every run ends itself: `quit()` in the script or `--quit-after <frames>`. A watchdog stops the process after 900 seconds (macOS exit 142; Linux exit 124); set a different limit with `--timeout <seconds>` (0 disables it) before the Godot arguments.
 - Exit code, stdout and stderr are Godot's own, so a script's `quit(1)` fails the command.
-- Parallel runs are fine. Give each one its own output path.
+- Parallel runs are fine unless the project serializes GPU work. Give each one its own output path.
+- A project with its own GPU queue or lease owns GPU access: render through it, because this runner's lease is invisible to other schedulers.
 - Drive the game with synthetic input (`Input.parse_input_event`, `Input.action_press`). The hidden window never gains focus, so `DisplayServer.window_is_focused()` is false and OS keyboard or mouse events never arrive.
 - `--resolution WxH` sets the viewport size in pixels and may exceed the screen.
 - `OS.alert` dialogs are suppressed and logged to stderr as `godot-quiet: suppressed alert`.
