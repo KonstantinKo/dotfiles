@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Codex on ~/.codex-neutral: no global instructions, skills or MCP servers.
+# Its config makes the nearest `.agent-workspace` folder the project root, so that
+# folder's AGENTS.md, .agents/skills and .codex/config.toml apply below it.
+set -euo pipefail
+export CODEX_HOME="$HOME/.codex-neutral"
+codex_bin="$(command -v codex || true)"
+exec "${codex_bin:-$HOME/.local/bin/codex}" "$@"

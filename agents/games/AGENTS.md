@@ -1,6 +1,8 @@
-# Game-dev preferences (codg)
+# Game-dev preferences (games workspace)
 
 Private hobby projects. Nothing ships publicly, nothing is shared with a team.
+
+Also read `AGENTS.local.md` in the workspace root (the folder holding `.agent-workspace`) when it exists. It holds machine-local notes that stay out of the public dotfiles repo.
 
 ## General
 

@@ -8,8 +8,9 @@ Shared configuration for macOS and Linux. Edit the repo, commit and push, then p
 - `dotconfig/nvim` → `~/.config/nvim`
 - `agents/` — everything AI-agent related, one folder per destination (see `agents/README.md`):
   `shared/` (all homes), `work/` (day-job homes), `work/di/` (company account only),
-  `work/<tool>/` (one harness), `games/` (`~/.codex-games`, `~/.claude-games`). Each holds `skills/`, `commands/` or
-  `prompts/`, `agents/`, and tool config.
+  `work/<tool>/` (one harness), `neutral/` (`~/.codex-neutral`, `~/.claude-neutral`: auth and harness
+  preferences only), `games/` (the games workspace folder, `~/projects/other/games`). Each holds `skills/`,
+  `commands/` or `prompts/`, `agents/`, and tool config.
 - `agents/video/` — general video skills; `agents/video/backlot/` is the optional Backlot studio (see `agents/video/backlot/ARCHITECTURE.md`), linked into `~/projects/video/backlot/` with CLI `backlot`
 - `projects/` — private instructions and skills for specific project repos, symlinked into place
 - `iterm2_profile/Default.json` — iTerm2 default profile export
@@ -25,10 +26,11 @@ exec bash -l
 ```
 
 `work` installs company homes, skills, MCP settings, and the work Git email.
-`games` installs isolated Codex/Claude games homes and OpenCode; `creative` adds Blender
+`neutral` installs the neutral Codex/Claude homes; `games` implies `neutral`, installs the games
+workspace folder and OpenCode; `creative` adds Blender
 skills to games/video; `video` adds video and Backlot project tooling; `personal` adds
 private vault instructions. Choose any comma-separated combination. New Linux homes
-default to `games,creative,video,personal`; macOS defaults to all five for compatibility.
+default to `neutral,games,creative,video,personal`; macOS defaults to all six.
 Use an explicit `--workspaces` value when enrolling a machine.
 
 The installer saves choices in `~/.config/dotfiles/machine.sh`, outside Git. `make` or
@@ -83,7 +85,7 @@ app. `godot-quiet` retains the macOS GPU shim; Linux uses headless Godot with a 
 `timeout` watchdog. Use normal `godot` for visible/GPU editor work on Linux. Unity MCPs
 require a separately installed Unity editor and project bridge.
 
-Log in separately to each agent provider (`codg login`, `clag` → `/login`, OpenCode
+Log in separately to each agent provider (`codn login`, `cln` → `/login`, OpenCode
 `/connect`) and GitHub (`gh auth login`) as needed. Never copy account auth files.
 MCP executables rely on `~/.local/bin` being in the launching application's PATH; the
 shared Bash/Zsh loader adds it. Restart GUI agent apps after updating their environment.
@@ -134,24 +136,48 @@ Never `codex logout` (revokes that account's tokens everywhere) and never copy `
 In T3 Code, add a second Claude/Codex provider instance with the `CLAUDE_CONFIG_DIR` /
 `CODEX_HOME` path field (not "Shadow home", which shares `config.toml`).
 
-### Game-dev homes
+### Neutral homes and workspace folders
 
-`~/.codex-games` → `codg` is a third Codex home for private game projects. Everything for it
-lives in `agents/games/`: `AGENTS.md`, `codex/config.toml` seed (Blender/Godot/Unity/fal MCPs,
-no Figma/Linear/Slack), `bin/fal-mcp-codg`, own `skills/` (`game-loop`, `asset-pipeline`,
-`concept-to-reality`), `prompts/` (`$asset-pipeline`, `$concept-to-reality`) and `vendor.txt`
-(Unity-Technologies/skills: unity-cli, ui, ui-uitk, physics, navigation, audio, shader graph,
-URP, package management). Work skills never reach this home. Log in once with `codg login`. The Blender MCP needs Blender running with the "MCP for Blender" add-on
-server started (`uvx blender-mcp==<version> install-addon` installs the matching add-on).
+`~/.codex-neutral` (`codn`) and `~/.claude-neutral` (`cln`) hold auth, sessions and harness
+preferences only: `agents/neutral/claude/settings.json` is linked, `agents/neutral/codex/config.toml`
+is seeded once. They have no global AGENTS.md/CLAUDE.md, skills, commands or MCP servers.
+`install.sh` moves the old `~/.codex-games` / `~/.claude-games` over (auth and sessions stay) and
+drops their instruction, skill, prompt and MCP links. Log in once with `codn login` and `cln` → `/login`.
+Everything else comes from the folder the session starts in.
 
-`codg` is a shell function in `~/.zshenv`. Plain `codg` has the Blender, Godot (godot-ai)
-and Unity (CoplayDev MCP for Unity) MCPs; each connects once its editor is open with the add-on.
-`codg unity-ab` swaps the Unity MCP for AnkleBreaker (A/B testing). The local fal.ai asset MCP
-reads an environment/file key (above), or the macOS Keychain item `fal.ai (codg)`; add or rotate it with
-`security add-generic-password -U -a "$USER" -s "fal.ai (codg)" -w` (the trailing `-w`
-prompts without putting the secret in shell history). The `game-loop` skill triggers on game-building requests, or explicitly via `$game-loop`.
-The codg config runs Codex in yolo mode (`approval_policy = "never"`, `sandbox_mode = "danger-full-access"`) — private game projects only.
-T3 Code gets the same setup via the `codex_games` provider instance in `~/.t3/userdata/settings.json` (`homePath: ~/.codex-games`).
+A workspace folder is marked with an empty `.agent-workspace` file. `link_workspace <src> <root>` in
+`install.sh` links `<src>/AGENTS.md`, `CLAUDE.md`, `claude/settings.json` → `.claude/settings.json`,
+`claude/mcp.json` → `.mcp.json` and `codex/config.toml` → `.codex/config.toml` into the root, and
+trusts the root in Codex. Skills are linked into `<root>/.agents/skills` (Codex) and
+`<root>/.claude/skills` (Claude). Everything in the root is a symlink into dotfiles.
+
+The games workspace is `<projects root>/other/games` (`~/projects/other/games`), sourced from
+`agents/games/`: `AGENTS.md`, `CLAUDE.md` (Codex→Claude model names), `claude/{settings.json,mcp.json}`,
+`codex/config.toml` (MCPs plus yolo `approval_policy = "never"` / `sandbox_mode = "danger-full-access"`),
+`bin/fal-mcp-codg`, own `skills/` (`game-loop`, `asset-pipeline`, `concept-to-reality`, same-name
+`prompts/` reach only OpenCode commands) and `vendor.txt` (Unity-Technologies/skills: unity-cli, ui,
+ui-uitk, physics, navigation, audio, shader graph, URP, package management). It gets shared, games,
+creative and vendor skills; work skills never reach it. MCP servers in `claude/mcp.json`: blender,
+context7, godot, unity_coplay, unity_anklebreaker (disabled through `disabledMcpjsonServers` in the
+settings) and fal. Machine-local notes go in `~/projects/other/games/AGENTS.local.md`, which is not in
+this public repo. The Blender MCP needs Blender running with the "MCP for Blender" add-on server started
+(`uvx blender-mcp==<version> install-addon` installs the matching add-on). Each Unity/Godot MCP connects
+once its editor is open with the add-on.
+
+`cln` runs `bin/claude-neutral` (sets `CLAUDE_CONFIG_DIR`; below a workspace root it adds
+`--add-dir <root>` and `--settings <root>/.claude/settings.json`, and Claude itself walks up for
+CLAUDE.md and `.mcp.json`). `codn` runs `bin/codex-neutral` (sets `CODEX_HOME`; the neutral config sets
+`project_root_markers = [".agent-workspace"]`, so the workspace AGENTS.md, `.agents/skills` and
+`.codex/config.toml` apply in nested git repos; in repos outside a workspace the project root is then the
+cwd). `shell/common.sh` defines both aliases when the `neutral` workspace is selected.
+Switch the Unity MCP to AnkleBreaker with
+`codn -c mcp_servers.unity_anklebreaker.enabled=true -c mcp_servers.unity_coplay.enabled=false`; in
+Claude toggle it with `/mcp`. The `game-loop` skill triggers on game-building requests, or explicitly via
+`$game-loop`. Yolo mode lives in the games workspace config and applies to private game projects only.
+
+The local fal.ai asset MCP reads an environment/file key (above), or the macOS Keychain item
+`fal.ai (codg)`; add or rotate it with `security add-generic-password -U -a "$USER" -s "fal.ai (codg)" -w`
+(the trailing `-w` prompts without putting the secret in shell history).
 New Unity projects use the machine-local custom template `com.konstantin.template.codg-urp`
 (`~/Unity user templates/`, made with `unity templates create --keep-project-settings` from an
 upgraded URP project plus `agents/games/skills/game-loop/unity/McpBridgeAutoStart.cs`); it avoids the
@@ -159,20 +185,14 @@ URP material-upgrade dialog and starts the MCP bridge on open.
 Local audio for the agent: `game-sfx` / `game-music` in `~/.local/bin` (models under
 `~/.local/share/game-audio`, see its README).
 
-`~/.claude-games` → `clag` is the Claude twin of that home: same `agents/games/AGENTS.md`
-(plus `games/CLAUDE.md`, which maps the Codex model names it uses — Astra → Fable, Luna → Sonnet,
-every other GPT model → Opus), same games + shared skills, the `prompts/` linked as slash
-commands, and no work skills, MCPs or plugins. Claude-only pieces live in
-`agents/games/claude/`: `settings.json` (Fable, bypass permissions) and
-`mcp/{base,unity-coplay,unity-anklebreaker}.json`. `clag` is a shell function in `~/.zshenv`
-that starts Claude with `CLAUDE_CONFIG_DIR=~/.claude-games` and
-`--mcp-config base.json unity-coplay.json --strict-mcp-config`; `clag unity-ab` swaps the Unity
-MCP for AnkleBreaker. Under `~/projects/video`, `clag` also loads the nearest `.mcp.json`
-automatically, so launch it from the video project directory. Log in once (`clag` → `/login`), then
-`agents/work/claude/bootstrap-home.sh ~/.claude-games --settings agents/games/claude/settings.json --plugins-only`
-installs the plugin set (no work MCPs are copied). In T3 Code the same home is the `claude_games`
-provider instance in `~/.t3/userdata/settings.json`; it passes the MCP files through `launchArgs`
-without `--strict-mcp-config`, so T3's own MCP tools keep working.
+`agents/work/claude/bootstrap-home.sh ~/.claude-neutral --settings agents/neutral/claude/settings.json --plugins-only`
+installs the plugin set. In T3 Code the provider instances `codex_games` and `claude_games` keep their
+ids, show as "neutral" and use `homePath` `~/.codex-neutral` / `~/.claude-neutral` in
+`~/.t3/userdata/settings.json`; the Claude one uses `binaryPath: ~/.local/bin/claude-neutral` and no
+`launchArgs`. OpenCode stays a global games home.
+
+To add another workspace, create `agents/<name>/` with the same layout and add
+`link_workspace "$A/<name>" <root>` plus its skill links to `install.sh`.
 
 Secrets never go in this repo.
 

@@ -28,7 +28,7 @@ class InstallTests(unittest.TestCase):
         self.env.update(DOTFILES_WORKSPACES='games', DOTFILES_EXCLUDE_SKILLS='game-engines',
                         DOTFILES_PROJECTS_ROOT=str(self.home / 'custom-projects'))
         self.install()
-        skills = self.home / '.codex-games/skills'
+        skills = self.home / 'custom-projects/other/games/.agents/skills'
         self.assertTrue((skills / 'game-loop').is_symlink())
         self.assertFalse((skills / 'game-engines').exists())
         self.env.update(DOTFILES_WORKSPACES='personal', DOTFILES_EXCLUDE_SKILLS='')
@@ -46,7 +46,7 @@ class InstallTests(unittest.TestCase):
     def test_private_profile_preserves_shell_auth_and_persists_choices(self):
         bashrc = self.home / '.bashrc'
         bashrc.write_text('# Omarchy setup\n')
-        auth = self.home / '.codex-games/auth.json'
+        auth = self.home / '.codex-neutral/auth.json'
         auth.parent.mkdir()
         auth.write_text('private auth sentinel')
         projects = self.home / 'Projects with spaces'
@@ -64,7 +64,7 @@ class InstallTests(unittest.TestCase):
         self.install()
         self.assertEqual(bashrc.read_text().count('dotfiles/shell.sh'), 2)
         self.assertFalse((self.home / '.dotfiles-backup').exists())
-        config = self.home / '.codex-games/config.toml'
+        config = self.home / '.codex-neutral/config.toml'
         config.write_text(config.read_text() + '\n# local edit\n')
         self.install()
         self.assertIn('# local edit', config.read_text())
@@ -72,7 +72,7 @@ class InstallTests(unittest.TestCase):
 
     def test_skill_selection_updates_only_managed_links(self):
         self.install('--workspaces', 'games')
-        skills = self.home / '.codex-games/skills'
+        skills = self.home / 'projects/other/games/.claude/skills'
         custom = skills / 'my-local-skill'
         custom.mkdir()
         (custom / 'SKILL.md').write_text('keep me')
@@ -131,20 +131,90 @@ class InstallTests(unittest.TestCase):
         config.write_text('[user]\nname = Existing\n')
         self.install('--workspaces', 'work')
         self.assertTrue((self.home / '.claude-di/AGENTS.md').is_symlink())
-        self.assertFalse((self.home / '.codex-games').exists())
+        self.assertFalse((self.home / '.codex-neutral').exists())
         self.assertTrue((self.home / '.codex-di/config.toml').exists())
         self.assertTrue(list((self.home / '.dotfiles-backup').glob('*/.gitconfig')))
         self.assertIn('doinstruct.com', (self.home / '.config/dotfiles/git.local').read_text())
 
-    def test_personal_only_and_shell_functions(self):
+    def test_personal_only_and_shell_aliases(self):
         self.install('--workspaces', 'personal')
-        self.assertFalse((self.home / '.codex-games').exists())
+        self.assertFalse((self.home / '.codex-neutral').exists())
+        self.assertFalse((self.home / 'projects/other/games').exists())
         for shell in ['bash', 'zsh']:
             if not shutil.which(shell):
                 continue
-            result = subprocess.run([shell, '-c', '. "$HOME/.config/dotfiles/shell.sh"; codg'], env=self.env, capture_output=True, text=True)
-            self.assertEqual(result.returncode, 1)
-            self.assertIn('not installed', result.stderr)
+            result = subprocess.run([shell, '-c', '. "$HOME/.config/dotfiles/shell.sh"; alias cln'],
+                                    env=self.env, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+
+    def test_games_workspace_on_neutral_homes(self):
+        old_codex, old_claude = self.home / '.codex-games', self.home / '.claude-games'
+        (old_codex / 'skills').mkdir(parents=True)
+        (old_codex / 'auth.json').write_text('private auth sentinel')
+        (old_codex / 'config.toml').write_text('model = "kept"\napproval_policy = "never"\n\n'
+                                               '[mcp_servers.x]\ncommand = "x"\n\n'
+                                               '[projects."/trusted"]\ntrust_level = "trusted"\n')
+        (old_claude / 'plugins').mkdir(parents=True)
+        (old_claude / 'plugins/installed_plugins.json').write_text(f'{{"p": "{old_claude}/plugins/cache/p"}}')
+        (old_codex / 'AGENTS.md').symlink_to(ROOT / 'agents/games/AGENTS.md')
+        (old_codex / 'skills/game-loop').symlink_to(ROOT / 'agents/games/skills/game-loop')
+        (old_codex / 'skills/mine').mkdir()
+        (old_claude / 'commands').mkdir()
+        (old_claude / 'mcp').symlink_to(ROOT / 'agents/games/claude/settings.json')
+        self.install('--workspaces', 'games')
+        codex, claude = self.home / '.codex-neutral', self.home / '.claude-neutral'
+        self.assertFalse(old_codex.exists())
+        self.assertEqual((codex / 'auth.json').read_text(), 'private auth sentinel')
+        config = (codex / 'config.toml').read_text()
+        self.assertTrue(config.startswith('# Seed for'))
+        self.assertIn('project_root_markers = [".agent-workspace"]', config)
+        self.assertLess(config.index('model = "kept"'), config.index('['+'tui]'))
+        self.assertNotIn('approval_policy', config)
+        self.assertNotIn('mcp_servers', config)
+        self.assertIn('[projects."/trusted"]\ntrust_level = "trusted"', config)
+        self.assertIn(str(claude / 'plugins/cache/p'), (claude / 'plugins/installed_plugins.json').read_text())
+        self.assertTrue(list((self.home / '.dotfiles-backup').glob('*/.codex-games/config.toml')))
+        self.assertFalse((codex / 'AGENTS.md').exists())
+        self.assertFalse((codex / 'skills/game-loop').exists())
+        self.assertTrue((codex / 'skills/mine').is_dir())
+        self.assertFalse((claude / 'mcp').exists())
+        self.assertTrue((claude / 'settings.json').is_symlink())
+        self.assertRegex((self.home / '.config/dotfiles/machine.sh').read_text(),
+                         r'DOTFILES_WORKSPACES=games\\?,neutral')
+        games = self.home / 'projects/other/games'
+        self.assertTrue((games / '.agent-workspace').is_file())
+        for name in ['AGENTS.md', 'CLAUDE.md', '.mcp.json', '.claude/settings.json', '.codex/config.toml']:
+            self.assertTrue((games / name).is_symlink(), name)
+        for skills in ['.agents/skills', '.claude/skills']:
+            self.assertTrue((games / skills / 'game-loop').is_symlink())
+            self.assertTrue((games / skills / 'yt-video').is_symlink())
+        self.assertIn(f'[projects."{games}"]', config)
+        self.install()
+        self.assertEqual((codex / 'config.toml').read_text().count('project_root_markers'), 1)
+        self.assertEqual((codex / 'config.toml').read_text().count(f'[projects."{games}"]'), 1)
+
+    def test_claude_neutral_adds_workspace_below_root(self):
+        tools = self.home / 'tools'
+        tools.mkdir()
+        mock = tools / 'claude'
+        mock.write_text('#!/bin/sh\nprintf "%s\\n" "$CLAUDE_CONFIG_DIR" "$@"\n')
+        mock.chmod(0o755)
+        workspace = self.home.resolve() / 'ws'
+        child = workspace / 'game'
+        (workspace / '.claude').mkdir(parents=True)
+        (workspace / '.claude/settings.json').write_text('{}')
+        (workspace / '.agent-workspace').touch()
+        child.mkdir()
+        env = dict(self.env, PATH=str(tools) + ':' + os.environ['PATH'])
+        run = lambda cwd, *args: subprocess.run([str(ROOT / 'bin/claude-neutral'), *args], cwd=cwd, env=env,
+                                                capture_output=True, text=True, check=True).stdout.splitlines()
+        home = str(self.home / '.claude-neutral')
+        self.assertEqual(run(child, '-p', 'hi'), [home, '--add-dir', str(workspace), '--settings',
+                                                  str(workspace / '.claude/settings.json'), '-p', 'hi'])
+        self.assertEqual(run(child, '--settings=x.json'), [home, '--add-dir', str(workspace), '--settings=x.json'])
+        self.assertEqual(run(child, 'mcp', 'list'), [home, 'mcp', 'list'])
+        self.assertEqual(run(workspace, '-p', 'hi'), [home, '-p', 'hi'])
+        self.assertEqual(run(self.home, '-p', 'hi'), [home, '-p', 'hi'])
 
     def test_stock_bash_workspace_without_agent_homes(self):
         for workspace in ['personal', 'video', 'creative']:

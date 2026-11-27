@@ -1,26 +1,9 @@
-# Seed for ~/.codex-games/config.toml (codg: private game dev, Blender MCP, no day-job tools).
-# Copied once by install.sh; Codex writes project trust entries here afterwards.
-# Work skills never reach this home: install.sh links only games/ and shared/ skills here.
-plan_mode_reasoning_effort = "xhigh"
-model = "gpt-6-astra"
-model_reasoning_effort = "medium"
-approvals_reviewer = "auto_review"
+# Project config for the games workspace, linked to <games>/.codex/config.toml.
+# Codex loads it for every session under the workspace once the folder is trusted.
 
 # Yolo mode: no approval prompts, no sandbox. Private hobby projects only.
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
-
-[tui]
-status_line = ["model-with-reasoning", "current-dir", "context-used", "five-hour-limit", "weekly-limit", "total-input-tokens", "total-output-tokens", "estimated-thread-cost", "task-progress"]
-status_line_use_colors = true
-
-[features]
-rmcp_client = true
-child_agents_md = true
-multi_agent = true
-
-[notice]
-hide_full_access_warning = true
 
 # Needs Blender open with the "MCP for Blender" add-on server started (N panel).
 # Pinned to match the add-on installed by `uvx blender-mcp@<version> install-addon`.
@@ -38,7 +21,7 @@ args = ["-y", "@upstash/context7-mcp"]
 startup_timeout_sec = 60
 
 # Engine MCPs connect once their editor is open with the add-on installed.
-# `codg unity-ab` swaps MCP for Unity (CoplayDev) for AnkleBreaker, for A/B testing.
+# A/B the Unity MCPs: codn -c mcp_servers.unity_anklebreaker.enabled=true -c mcp_servers.unity_coplay.enabled=false
 [mcp_servers.godot]
 command = "uvx"
 args = ["godot-ai==4.0.4", "attach", "--disable-telemetry"]

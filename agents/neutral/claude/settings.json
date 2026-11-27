@@ -1,0 +1,15 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "bash \"$HOME/.claude-neutral/statusline.sh\""
+  },
+  "outputStyle": "Concise",
+  "effortLevel": "high",
+  "tui": "fullscreen",
+  "autoMemoryEnabled": false,
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "auto",
+  "terminalProgressBarEnabled": false,
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true
+}

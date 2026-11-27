@@ -2,10 +2,9 @@
 # Bring a secondary Claude Code config home up to parity with ~/.claude.
 # Run AFTER logging in once:  CLAUDE_CONFIG_DIR=~/.claude-di claude  →  /login
 # Usage: bootstrap-home.sh ~/.claude-di
-#        bootstrap-home.sh ~/.claude-games --settings ../../games/claude/settings.json --plugins-only
+#        bootstrap-home.sh ~/.claude-neutral --settings ../../neutral/claude/settings.json --plugins-only
 #   --settings <file>  drive the plugin set from another settings.json
-#   --plugins-only     skip copying user-scope MCP servers from ~/.claude (games home:
-#                      its MCPs come from agents/games/claude/mcp via clag --mcp-config)
+#   --plugins-only     skip copying user-scope MCP servers from ~/.claude (neutral home)
 set -euo pipefail
 
 HOME_DIR="${1:?usage: bootstrap-home.sh <claude-config-dir> [--settings <file>] [--plugins-only]}"

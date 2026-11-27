@@ -7,17 +7,6 @@
     "defaultMode": "auto"
   },
   "model": "fable",
-  "statusLine": {
-    "type": "command",
-    "command": "bash \"$HOME/.claude-games/statusline.sh\""
-  },
-  "outputStyle": "Concise",
-  "effortLevel": "high",
-  "tui": "fullscreen",
-  "autoMemoryEnabled": false,
-  "skipDangerousModePermissionPrompt": true,
-  "theme": "auto",
-  "terminalProgressBarEnabled": false,
-  "agentPushNotifEnabled": true,
-  "voiceEnabled": true
+  "enableAllProjectMcpServers": true,
+  "disabledMcpjsonServers": ["unity_anklebreaker"]
 }

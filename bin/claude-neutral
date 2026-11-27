@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Claude Code on ~/.claude-neutral: no global instructions, skills or commands.
+# The nearest folder holding `.agent-workspace` supplies them. Claude reads that
+# folder's CLAUDE.md and .mcp.json from any subfolder on its own; skills,
+# commands and settings need --add-dir/--settings when started below it.
+set -euo pipefail
+export CLAUDE_CONFIG_DIR="$HOME/.claude-neutral"
+claude_bin="$(command -v claude || true)"
+[ -n "$claude_bin" ] || claude_bin="$HOME/.local/bin/claude"
+
+workspace=""
+dir="$PWD"
+while :; do
+  if [ -e "$dir/.agent-workspace" ]; then workspace="$dir"; break; fi
+  [ "$dir" != / ] || break
+  dir="$(dirname "$dir")"
+done
+
+extra=()
+if [ -n "$workspace" ] && [ "$workspace" != "$PWD" ]; then
+  case "${1:-}" in
+    agents|attach|auth|auto-mode|doctor|gateway|import|install|logs|mcp|plugin|plugins|purge|respawn|rm|setup-token|stop|kill|ultrareview|update|upgrade) ;;
+    *)
+      extra=(--add-dir "$workspace")
+      has_settings=0
+      for arg in "$@"; do case "$arg" in --settings|--settings=*) has_settings=1 ;; esac; done
+      if [ "$has_settings" = 0 ] && [ -f "$workspace/.claude/settings.json" ]; then
+        extra+=(--settings "$workspace/.claude/settings.json")
+      fi ;;
+  esac
+fi
+exec "$claude_bin" ${extra[@]+"${extra[@]}"} "$@"

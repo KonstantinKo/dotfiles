@@ -1,0 +1,21 @@
+# Seed for ~/.codex-neutral/config.toml. Copied once by install.sh; Codex writes
+# project trust entries here afterwards. Harness preferences only: instructions,
+# skills, MCP servers and permissions come from the workspace folder.
+#
+# A folder holding `.agent-workspace` is the project root for everything below it,
+# so its AGENTS.md, .agents/skills and .codex/config.toml reach nested git repos.
+project_root_markers = [".agent-workspace"]
+plan_mode_reasoning_effort = "xhigh"
+model_reasoning_effort = "medium"
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "context-used", "five-hour-limit", "weekly-limit", "total-input-tokens", "total-output-tokens", "estimated-thread-cost", "task-progress"]
+status_line_use_colors = true
+
+[features]
+rmcp_client = true
+child_agents_md = true
+multi_agent = true
+
+[notice]
+hide_full_access_warning = true

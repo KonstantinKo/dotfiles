@@ -39,7 +39,7 @@ done
 [ "$(cat "$HOME/.claude-di/commands/command.md")" = 'claude command' ]
 [ -L "$HOME/.codex-di/prompts/prompt.md" ]
 [ "$(cat "$HOME"/.dotfiles-backup/work-linux.*/.claude-di/skills/collision)" = 'keep conflict' ]
-for absent in .claude .codex .claude-games .codex-games .zshrc .bashrc .profile .gitconfig .npmrc .agents/skills projects .config; do
+for absent in .claude .codex .claude-neutral .codex-neutral .zshrc .bashrc .profile .gitconfig .npmrc .agents/skills projects .config; do
   [ ! -e "$HOME/$absent" ]
 done
 mkdir -p "$test_root/bin"
@@ -70,7 +70,7 @@ bash "$repo/install-work-linux.sh" >/dev/null
 [ "$(cat "$HOME/.claude-di/settings.json")" = '{}' ]
 [ -f "$HOME/.codex-di/config.toml" ]
 [ ! -e "$HOME/.local/bin" ]
-[ ! -e "$HOME/.claude-games" ]
+[ ! -e "$HOME/.claude-neutral" ]
 # Container symlinks are rejected instead of writing through them.
 export HOME="$test_root/symlink-home"
 mkdir -p "$HOME" "$test_root/other-profile"

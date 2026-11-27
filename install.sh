@@ -3,11 +3,12 @@
 # Conflicting real files/dirs are moved to ~/.dotfiles-backup/<timestamp>/<path>.
 #
 # Layout under agents/: the folder tells you where something ends up.
-#   shared/   every agent home (work and games)
+#   shared/   every agent home and workspace folder
 #   work/     day-job homes: ~/.claude, ~/.claude-di, ~/.codex, ~/.codex-di, Cursor
 #   work/di/  company-account homes only (~/.claude-di, ~/.codex-di)
 #   work/<tool>/  one harness only (claude | codex | cursor)
-#   games/    game-dev homes: ~/.codex-games, ~/.claude-games, OpenCode
+#   neutral/  ~/.claude-neutral, ~/.codex-neutral: harness preferences only
+#   games/    games workspace folder (<projects>/other/games), plus OpenCode
 #   creative/ Blender skills for game homes and video projects
 #   video/    general video skills; video/backlot/ adds the optional Backlot workflow
 set -euo pipefail
@@ -43,20 +44,22 @@ while [ $# -gt 0 ]; do
       shift 2 ;;
     --offline) DOTFILES_OFFLINE=1; shift ;;
     --help)
-      echo 'Usage: ./install.sh [--workspaces work,games,creative,video,personal] [--projects-root PATH] [--exclude-skills name,...] [--offline]'
+      echo 'Usage: ./install.sh [--workspaces work,neutral,games,creative,video,personal] [--projects-root PATH] [--exclude-skills name,...] [--offline]'
       exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 if [ -z "$DOTFILES_WORKSPACES" ]; then
-  if [ "$(uname -s)" = Darwin ]; then DOTFILES_WORKSPACES=work,games,creative,video,personal
-  else DOTFILES_WORKSPACES=games,creative,video,personal; fi
+  if [ "$(uname -s)" = Darwin ]; then DOTFILES_WORKSPACES=work,neutral,games,creative,video,personal
+  else DOTFILES_WORKSPACES=neutral,games,creative,video,personal; fi
 fi
 for workspace in ${DOTFILES_WORKSPACES//,/ }; do
-  case "$workspace" in work|games|creative|video|personal) ;;
+  case "$workspace" in work|neutral|games|creative|video|personal) ;;
     *) echo "unknown workspace: $workspace" >&2; exit 2 ;;
   esac
 done
+# Workspace folders run on the neutral homes.
+case ",$DOTFILES_WORKSPACES," in *,games,*) case ",$DOTFILES_WORKSPACES," in *,neutral,*) ;; *) DOTFILES_WORKSPACES="$DOTFILES_WORKSPACES,neutral" ;; esac ;; esac
 DOTFILES_PROJECTS_ROOT="${DOTFILES_PROJECTS_ROOT:-$HOME/projects}"
 case "$DOTFILES_PROJECTS_ROOT" in /*) ;; *) echo 'projects root must be absolute' >&2; exit 2 ;; esac
 mkdir -p "$CONFIG_DIR"
@@ -74,8 +77,9 @@ excluded_skill() { case ",$DOTFILES_EXCLUDE_SKILLS," in *",$1,"*) return 0 ;; *)
 CLAUDE_HOMES=("$HOME/.claude" "$HOME/.claude-di")
 CODEX_HOMES=("$HOME/.codex" "$HOME/.codex-di")
 DI_HOMES=("$HOME/.claude-di" "$HOME/.codex-di")
-CODEX_GAMES_HOME="$HOME/.codex-games"
-CLAUDE_GAMES_HOME="$HOME/.claude-games"
+CODEX_NEUTRAL_HOME="$HOME/.codex-neutral"
+CLAUDE_NEUTRAL_HOME="$HOME/.claude-neutral"
+GAMES_ROOT="$DOTFILES_PROJECTS_ROOT/other/games"
 VIDEO_ROOT="$DOTFILES_PROJECTS_ROOT/video"
 BACKLOT_ROOT="$VIDEO_ROOT/backlot"
 OPENCODE="$HOME/.config/opencode"
@@ -205,9 +209,6 @@ safe_symlink "$A/work/AGENTS.md" "$CURSOR/AGENTS.md"
 fi
 
 if selected games; then
-safe_symlink "$A/games/AGENTS.md" "$CODEX_GAMES_HOME/AGENTS.md"
-safe_symlink "$A/games/AGENTS.md" "$CLAUDE_GAMES_HOME/AGENTS.md"
-safe_symlink "$A/games/CLAUDE.md" "$CLAUDE_GAMES_HOME/CLAUDE.md"
 # OpenCode gets games/AGENTS.md with its closing "## Models" section (Codex model
 # tiers) replaced by games/opencode/MODELS.md.
 mkdir -p "$OPENCODE"
@@ -231,28 +232,73 @@ fi
 
 if selected work; then seed_once "$A/work/codex/config.di.toml" "$HOME/.codex-di/config.toml"; fi
 
+if selected neutral; then
+# --- neutral homes: auth, sessions and harness preferences, nothing else ---
+# Earlier game homes become the neutral homes (auth and sessions move along);
+# their links to agent instructions, skills, prompts and MCP sets are dropped.
+for pair in "$HOME/.codex-games:$CODEX_NEUTRAL_HOME" "$HOME/.claude-games:$CLAUDE_NEUTRAL_HOME"; do
+  old="${pair%%:*}" new="${pair#*:}"
+  if [ -d "$old" ] && [ ! -L "$old" ]; then
+    if [ -e "$new" ]; then
+      echo "warning $old stays: $new exists, merge auth and sessions by hand" >&2
+    else
+      mv "$old" "$new"; echo "moved   $old -> $new"
+      # Claude records plugin and marketplace locations as absolute paths.
+      for f in "$new"/plugins/installed_plugins.json "$new"/plugins/known_marketplaces.json; do
+        [ -f "$f" ] || continue
+        sed "s#$old/#$new/#g" "$f" > "$f.new" && mv "$f.new" "$f"
+      done
+      # The game home's config ran without a sandbox and carried the game MCPs.
+      # Start from the neutral seed; keep the model choice, trust and hook tables.
+      if [ -f "$new/config.toml" ]; then
+        mkdir -p "$BACKUP_ROOT/${old#$HOME/}"
+        cp "$new/config.toml" "$BACKUP_ROOT/${old#$HOME/}/config.toml"
+        {
+          awk '/^\[/ { exit } { print }' "$A/neutral/codex/config.toml"
+          awk '/^\[/ { exit } /^model[ \t]*=/ { print }' "$new/config.toml"
+          awk 'f || /^\[/ { f = 1; print }' "$A/neutral/codex/config.toml"
+          awk '/^\[/ { keep = ($0 ~ /^\[(projects|hooks)[].]/); if (keep) print "" } keep { print }' "$new/config.toml"
+        } > "$new/config.toml.new"
+        chmod 600 "$new/config.toml.new"
+        mv "$new/config.toml.new" "$new/config.toml"
+        echo "reseeded $new/config.toml (previous copy in $BACKUP_ROOT)"
+      fi
+    fi
+  fi
+  for link in "$old"/AGENTS.md "$old"/CLAUDE.md "$old"/mcp "$old"/skills/* "$old"/prompts/* "$old"/commands/* \
+              "$new"/AGENTS.md "$new"/CLAUDE.md "$new"/mcp "$new"/skills/* "$new"/prompts/* "$new"/commands/*; do
+    [ -L "$link" ] || continue
+    case "$(readlink "$link")" in "$A"/*|"$VENDOR_CACHE"/*) rm "$link"; echo "unlinked $link" ;; esac
+  done
+done
+safe_symlink "$A/neutral/claude/settings.json" "$CLAUDE_NEUTRAL_HOME/settings.json"
+safe_symlink "$A/shared/claude/statusline.sh" "$CLAUDE_NEUTRAL_HOME/statusline.sh"
+seed_once "$A/neutral/codex/config.toml" "$CODEX_NEUTRAL_HOME/config.toml"
+# A config.toml carried over from the game home lacks the workspace root marker.
+# Top-level keys must precede the first table, so it goes first.
+if ! grep -q '^project_root_markers' "$CODEX_NEUTRAL_HOME/config.toml"; then
+  { echo 'project_root_markers = [".agent-workspace"]'; cat "$CODEX_NEUTRAL_HOME/config.toml"; } > "$CODEX_NEUTRAL_HOME/config.toml.new"
+  chmod 600 "$CODEX_NEUTRAL_HOME/config.toml.new"
+  mv "$CODEX_NEUTRAL_HOME/config.toml.new" "$CODEX_NEUTRAL_HOME/config.toml"
+  echo "marked  $CODEX_NEUTRAL_HOME/config.toml"
+fi
+fi
+
 if selected games; then
-# --- claude games home: own settings, own MCP set (loaded via clag --mcp-config) ---
-safe_symlink "$A/games/claude/settings.json" "$CLAUDE_GAMES_HOME/settings.json"
-safe_symlink "$A/shared/claude/statusline.sh"  "$CLAUDE_GAMES_HOME/statusline.sh"
-safe_symlink "$A/games/claude/mcp"           "$CLAUDE_GAMES_HOME/mcp"
-
-# --- codex: seed per-home config.toml once (Codex rewrites it afterwards) ---
-
-seed_once "$A/games/codex/config.toml"   "$CODEX_GAMES_HOME/config.toml"
 safe_symlink "$A/games/bin/fal-mcp-codg" "$HOME/.local/bin/fal-mcp-codg"
 safe_symlink "$A/games/skills/godot-quiet/godot-quiet" "$HOME/.local/bin/godot-quiet"
 
 fi
 
-# Codex loads a repository's .codex/config.toml only when that exact project
-# is trusted. Trust video repositories in both Codex homes for their local MCP.
-trust_video_project() {
+# Codex loads a project's .codex/config.toml only when that exact project is
+# trusted. Trust workspace and video folders in the Codex homes that open them.
+trust_codex_project() {
   local project="${1%/}" home config heading
   heading="[projects.\"$project\"]"
-  local homes=("$CODEX_GAMES_HOME")
+  local homes=()
+  selected neutral && homes+=("$CODEX_NEUTRAL_HOME")
   selected work && homes+=("$HOME/.codex")
-  for home in "${homes[@]}"; do
+  for home in ${homes[@]+"${homes[@]}"}; do
     config="$home/config.toml"
     [ -f "$config" ] || continue
     if ! grep -Fq "$heading" "$config"; then
@@ -279,8 +325,25 @@ safe_symlink "$A/work/cursor/mcp.json" "$CURSOR/mcp.json"
 
 fi
 
+# --- workspace folders ---
+# A folder marked with .agent-workspace carries its own agent setup. On the neutral
+# homes Claude and Codex read it in that folder and every folder below it.
+link_workspace() {
+  local src="$1" root="$2"
+  mkdir -p "$root"
+  [ -e "$root/.agent-workspace" ] || { : > "$root/.agent-workspace"; echo "marked  $root"; }
+  [ ! -f "$src/AGENTS.md" ] || safe_symlink "$src/AGENTS.md" "$root/AGENTS.md"
+  [ ! -f "$src/CLAUDE.md" ] || safe_symlink "$src/CLAUDE.md" "$root/CLAUDE.md"
+  [ ! -f "$src/claude/settings.json" ] || safe_symlink "$src/claude/settings.json" "$root/.claude/settings.json"
+  [ ! -f "$src/claude/mcp.json" ] || safe_symlink "$src/claude/mcp.json" "$root/.mcp.json"
+  [ ! -f "$src/codex/config.toml" ] || safe_symlink "$src/codex/config.toml" "$root/.codex/config.toml"
+  trust_codex_project "$root"
+}
+if selected games; then link_workspace "$A/games" "$GAMES_ROOT"; fi
+
 # --- skills ---
-# Claude reads only <home>/skills. Codex reads <home>/skills. Cursor reads its own
+# Claude reads <home>/skills and <project>/.claude/skills. Codex reads <home>/skills
+# and <project>/.agents/skills. Cursor reads its own
 # dir plus ~/.claude/skills and ~/.codex/skills, so work skills reach it without
 # extra links.
 SKILL_DIRS=()
@@ -291,7 +354,7 @@ if selected work; then
   SKILL_DIRS+=("${WORK_SKILL_DIRS[@]}")
 fi
 if selected games; then
-  GAMES_SKILL_DIRS=("$CODEX_GAMES_HOME/skills" "$CLAUDE_GAMES_HOME/skills" "$OPENCODE/skills")
+  GAMES_SKILL_DIRS=("$GAMES_ROOT/.agents/skills" "$GAMES_ROOT/.claude/skills" "$OPENCODE/skills")
   SKILL_DIRS+=("${GAMES_SKILL_DIRS[@]}")
 fi
 if selected work || selected games; then
@@ -317,7 +380,7 @@ if selected games; then
   link_children "$A/games/skills" "${GAMES_SKILL_DIRS[@]}"
   if selected creative; then link_creative "$A/creative/skills" "${GAMES_SKILL_DIRS[@]}"; fi
 
-# third-party skills for the games homes (agents/games/vendor.txt: "<owner/repo> <path>")
+# third-party skills for the games workspace (agents/games/vendor.txt: "<owner/repo> <path>")
 while read -r repo path; do
   case "$repo" in ''|\#*) continue ;; esac
   excluded_skill "$(basename "$path")" && continue
@@ -342,7 +405,8 @@ if selected work; then
   link_files "$A/work/cursor/commands" "$CURSOR/commands"
 fi
 if selected games; then
-  link_files "$A/games/prompts" "$CODEX_GAMES_HOME/prompts" "$CLAUDE_GAMES_HOME/commands" "$OPENCODE/commands"
+  # Claude and Codex reach the same workflows as skills; OpenCode keeps them as commands.
+  link_files "$A/games/prompts" "$OPENCODE/commands"
 fi
 
 if selected video; then
@@ -371,8 +435,8 @@ safe_symlink "$A/video/mcp/claude-mcp.json" "$VIDEO_ROOT/.mcp.json"
 safe_symlink "$A/video/mcp/claude-mcp.json" "$BACKLOT_ROOT/.mcp.json"
 safe_symlink "$A/video/mcp/codex-config.toml" "$VIDEO_ROOT/.codex/config.toml"
 safe_symlink "$A/video/mcp/codex-config.toml" "$BACKLOT_ROOT/.codex/config.toml"
-trust_video_project "$VIDEO_ROOT"
-trust_video_project "$BACKLOT_ROOT"
+trust_codex_project "$VIDEO_ROOT"
+trust_codex_project "$BACKLOT_ROOT"
 
 # Git-backed child projects need local skill links so Codex can discover them
 # even when it stops scanning at the child repository root.
@@ -391,7 +455,7 @@ for project in "$BACKLOT_ROOT"/*/ "$VIDEO_ROOT"/labs/*/; do
   safe_symlink "$A/video/claude/settings.json" "$project/.claude/settings.json"
   safe_symlink "$A/video/mcp/claude-mcp.json" "$project/.mcp.json"
   safe_symlink "$A/video/mcp/codex-config.toml" "$project/.codex/config.toml"
-  trust_video_project "$project"
+  trust_codex_project "$project"
 done
 
 if [ -d "$VIDEO_ROOT/labs" ]; then
