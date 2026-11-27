@@ -100,7 +100,6 @@ plugins=(git)
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
-alias oco='opencode'
 alias odysseus='"$DOTFILES_PROJECTS_ROOT/os/odysseus/start-macos.sh"'
 alias odysseus-up='cd "$DOTFILES_PROJECTS_ROOT/os/odysseus" && git pull --ff-only origin dev'
 alias prestol='cd "$DOTFILES_PROJECTS_ROOT/os/presto" && cargo tauri dev'
@@ -205,6 +204,3 @@ confessing-scripture-dev() {
 
 # direnv loads repo-local .envrc files after explicit `direnv allow`.
 if command -v direnv >/dev/null; then eval "$(direnv hook zsh)"; fi
-
-# opencode
-export PATH=/Users/konstantin/.opencode/bin:$PATH

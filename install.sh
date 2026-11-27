@@ -8,7 +8,7 @@
 #   work/di/  company-account homes only (~/.claude-di, ~/.codex-di)
 #   work/<tool>/  one harness only (claude | codex | cursor)
 #   neutral/  ~/.claude-neutral, ~/.codex-neutral: harness preferences only
-#   games/    games workspace folder (<projects>/other/games), plus OpenCode
+#   games/    games workspace folder (<projects>/other/games)
 #   creative/ Blender skills for game homes and video projects
 #   video/    general video skills; video/backlot/ adds the optional Backlot workflow
 set -euo pipefail
@@ -82,7 +82,6 @@ CLAUDE_NEUTRAL_HOME="$HOME/.claude-neutral"
 GAMES_ROOT="$DOTFILES_PROJECTS_ROOT/other/games"
 VIDEO_ROOT="$DOTFILES_PROJECTS_ROOT/video"
 BACKLOT_ROOT="$VIDEO_ROOT/backlot"
-OPENCODE="$HOME/.config/opencode"
 CURSOR="$HOME/.cursor"
 VENDOR_CACHE="$HOME/.cache/dotfiles/vendor"
 
@@ -208,19 +207,6 @@ for work_home in "${CODEX_HOMES[@]}"; do safe_symlink "$A/work/AGENTS.md" "$work
 safe_symlink "$A/work/AGENTS.md" "$CURSOR/AGENTS.md"
 fi
 
-if selected games; then
-# OpenCode gets games/AGENTS.md with its closing "## Models" section (Codex model
-# tiers) replaced by games/opencode/MODELS.md.
-mkdir -p "$OPENCODE"
-{ sed '/^## Models$/,$d' "$A/games/AGENTS.md"; cat "$A/games/opencode/MODELS.md"; } > "$OPENCODE/AGENTS.md.new"
-if [ -e "$OPENCODE/AGENTS.md" ] || [ -L "$OPENCODE/AGENTS.md" ]; then
-  if cmp -s "$OPENCODE/AGENTS.md.new" "$OPENCODE/AGENTS.md"; then rm "$OPENCODE/AGENTS.md.new"
-  else backup "$OPENCODE/AGENTS.md"; mv "$OPENCODE/AGENTS.md.new" "$OPENCODE/AGENTS.md"; fi
-else mv "$OPENCODE/AGENTS.md.new" "$OPENCODE/AGENTS.md"; fi
-echo "wrote   $OPENCODE/AGENTS.md"
-
-fi
-
 if selected work; then
 # --- claude (all homes share settings; auth/plugins/sessions stay per home) ---
 for home in "${CLAUDE_HOMES[@]}"; do
@@ -308,18 +294,7 @@ trust_codex_project() {
   done
 }
 
-# --- opencode: games home on the OpenCode Go subscription ---
-if selected games; then
-safe_symlink "$A/games/opencode/opencode.jsonc" "$OPENCODE/opencode.jsonc"
-[ -x "$HOME/.opencode/bin/opencode" ] && safe_symlink "$HOME/.opencode/bin/opencode" "$HOME/.local/bin/opencode"
-# Retire links from the former work setup.
-for link in "$OPENCODE"/* "$OPENCODE"/skills/* "$OPENCODE"/commands/*; do
-  [ -L "$link" ] || continue
-  case "$(readlink "$link")" in "$A/work"/*) rm "$link"; echo "retired $link" ;; esac
-done
-
 # --- cursor ---
-fi
 if selected work; then
 safe_symlink "$A/work/cursor/mcp.json" "$CURSOR/mcp.json"
 
@@ -354,7 +329,7 @@ if selected work; then
   SKILL_DIRS+=("${WORK_SKILL_DIRS[@]}")
 fi
 if selected games; then
-  GAMES_SKILL_DIRS=("$GAMES_ROOT/.agents/skills" "$GAMES_ROOT/.claude/skills" "$OPENCODE/skills")
+  GAMES_SKILL_DIRS=("$GAMES_ROOT/.agents/skills" "$GAMES_ROOT/.claude/skills")
   SKILL_DIRS+=("${GAMES_SKILL_DIRS[@]}")
 fi
 if selected work || selected games; then
@@ -403,10 +378,6 @@ if selected work; then
   link_files "$A/work/claude/commands" "${CLAUDE_HOMES[@]/%//commands}"
   link_files "$A/work/codex/prompts" "${CODEX_HOMES[@]/%//prompts}"
   link_files "$A/work/cursor/commands" "$CURSOR/commands"
-fi
-if selected games; then
-  # Claude and Codex reach the same workflows as skills; OpenCode keeps them as commands.
-  link_files "$A/games/prompts" "$OPENCODE/commands"
 fi
 
 if selected video; then
@@ -501,26 +472,6 @@ if [ -f "$CONFIG_DIR/links.tsv" ]; then
       echo "retired $dst"
     fi
   done < "$CONFIG_DIR/links.tsv"
-fi
-if selected games; then
-# OpenCode always scans ~/.claude/skills too, which holds the work skills. Deny
-# every skill except the ones linked into its own dir.
-{
-  printf '{\n  "$schema": "https://opencode.ai/config.json",\n  "permission": {\n    "skill": {\n'
-  printf '      "*": "deny"'
-  for skill in "$OPENCODE/skills"/*/; do
-    [ "$(basename "$skill")" = "*" ] && continue
-    excluded_skill "$(basename "$skill")" && continue
-    printf ',\n      "%s": "allow"' "$(basename "$skill")"
-  done
-  printf '\n    }\n  }\n}\n'
-} > "$OPENCODE/opencode.json.new"
-if [ -e "$OPENCODE/opencode.json" ] || [ -L "$OPENCODE/opencode.json" ]; then
-  if cmp -s "$OPENCODE/opencode.json.new" "$OPENCODE/opencode.json"; then rm "$OPENCODE/opencode.json.new"
-  else backup "$OPENCODE/opencode.json"; mv "$OPENCODE/opencode.json.new" "$OPENCODE/opencode.json"; fi
-else mv "$OPENCODE/opencode.json.new" "$OPENCODE/opencode.json"; fi
-echo "wrote   $OPENCODE/opencode.json"
-
 fi
 cp "$NEW_LINKS" "$CONFIG_DIR/links.tsv"
 echo "done. Workspaces: $DOTFILES_WORKSPACES"
