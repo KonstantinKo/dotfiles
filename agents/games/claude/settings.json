@@ -7,6 +7,5 @@
     "defaultMode": "auto"
   },
   "model": "fable",
-  "enableAllProjectMcpServers": true,
-  "disabledMcpjsonServers": ["unity_anklebreaker"]
+  "enableAllProjectMcpServers": true
 }

@@ -21,19 +21,10 @@ args = ["-y", "@upstash/context7-mcp"]
 startup_timeout_sec = 60
 
 # Engine MCPs connect once their editor is open with the add-on installed.
-# A/B the Unity MCPs: codn -c mcp_servers.unity_anklebreaker.enabled=true -c mcp_servers.unity_coplay.enabled=false
 [mcp_servers.godot]
 command = "uvx"
 args = ["godot-ai==4.0.4", "attach", "--disable-telemetry"]
 env = { GODOT_AI_DISABLE_TELEMETRY = "true" }
-startup_timeout_sec = 60
-tool_timeout_sec = 300
-
-[mcp_servers.unity_anklebreaker]
-enabled = false
-command = "npx"
-args = ["-y", "anklebreaker-unity-mcp@2.35.6"]
-env = { UNITY_MCP_COMPACT_TOOLS = "1" }
 startup_timeout_sec = 60
 tool_timeout_sec = 300
 

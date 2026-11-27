@@ -27,7 +27,7 @@ exec bash -l
 
 `work` installs company homes, skills, MCP settings, and the work Git email.
 `neutral` installs the neutral Codex/Claude homes; `games` implies `neutral`, installs the games
-workspace folder and OpenCode; `creative` adds Blender
+workspace folder; `creative` adds Blender
 skills to games/video; `video` adds video and Backlot project tooling; `personal` adds
 private vault instructions. Choose any comma-separated combination. New Linux homes
 default to `neutral,games,creative,video,personal`; macOS defaults to all six.
@@ -53,8 +53,7 @@ Conflicts are backed up under `~/.dotfiles-backup/<timestamp>-<pid>/`. Existing 
 profile, and Zsh environment files receive a loader for shared shell functions;
 Omarchy startup configuration is retained. Auth/session files are never installed or
 copied. Codex configs are seeded once, then remain machine-local. Changing workspace
-choices retires only recorded managed symlinks; old seeded configs, generated OpenCode
-files, auth, local skills, and backups remain available for explicit cleanup. Stop old
+choices retires only recorded managed symlinks; old seeded configs, auth, local skills, and backups remain available for explicit cleanup. Stop old
 agent sessions when changing a profile. Skill moves/deletions are applied on reinstall.
 
 Set a personal Git identity on omini (the shared `.gitconfig` has no company identity):
@@ -70,7 +69,7 @@ machine-specific settings in `git.local`. `.npmrc` remains local and is never li
 ### Linux prerequisites and credentials
 
 The installer itself needs Bash, Git, and standard Unix tools. Agent tooling additionally
-uses Node/npm (`npx`), `uv`/`uvx`, `jq`, and the desired Claude/Codex/OpenCode CLIs. Backlot
+uses Node/npm (`npx`), `uv`/`uvx`, `jq`, and the desired Claude/Codex CLIs. Backlot
 uses Python 3.12 through `uv`, FFmpeg, and its locked Python dependencies (`uv sync --project
 agents/video/backlot`). Install Blender and Godot through the OS package manager. The
 background Blender MCP is a separate opt-in install:
@@ -85,8 +84,7 @@ app. `godot-quiet` retains the macOS GPU shim; Linux uses headless Godot with a 
 `timeout` watchdog. Use normal `godot` for visible/GPU editor work on Linux. Unity MCPs
 require a separately installed Unity editor and project bridge.
 
-Log in separately to each agent provider (`codn login`, `cln` → `/login`, OpenCode
-`/connect`) and GitHub (`gh auth login`) as needed. Never copy account auth files.
+Log in separately to each agent provider (`codn login`, `cln` → `/login`) and GitHub (`gh auth login`) as needed. Never copy account auth files.
 MCP executables rely on `~/.local/bin` being in the launching application's PATH; the
 shared Bash/Zsh loader adds it. Restart GUI agent apps after updating their environment.
 Higgsfield uses its own OAuth login. API credentials are optional until using the relevant
@@ -154,12 +152,10 @@ trusts the root in Codex. Skills are linked into `<root>/.agents/skills` (Codex)
 The games workspace is `<projects root>/other/games` (`~/projects/other/games`), sourced from
 `agents/games/`: `AGENTS.md`, `CLAUDE.md`, `claude/{settings.json,mcp.json}`,
 `codex/config.toml` (MCPs plus yolo `approval_policy = "never"` / `sandbox_mode = "danger-full-access"`),
-`bin/fal-mcp-codg`, own `skills/` (`game-loop`, `asset-pipeline`, `concept-to-reality`, same-name
-`prompts/` reach only OpenCode commands) and `vendor.txt` (Unity-Technologies/skills: unity-cli, ui,
+`bin/fal-mcp-codg`, own `skills/` (`game-loop`, `asset-pipeline`, `concept-to-reality`) and `vendor.txt` (Unity-Technologies/skills: unity-cli, ui,
 ui-uitk, physics, navigation, audio, shader graph, URP, package management). It gets shared, games,
 creative and vendor skills; work skills never reach it. MCP servers in `claude/mcp.json`: blender,
-context7, godot, unity_coplay, unity_anklebreaker (disabled through `disabledMcpjsonServers` in the
-settings) and fal. Machine-local notes go in `~/projects/other/games/AGENTS.local.md`, which is not in
+context7, godot, unity_coplay and fal. Machine-local notes go in `~/projects/other/games/AGENTS.local.md`, which is not in
 this public repo. The Blender MCP needs Blender running with the "MCP for Blender" add-on server started
 (`uvx blender-mcp==<version> install-addon` installs the matching add-on). Each Unity/Godot MCP connects
 once its editor is open with the add-on.
@@ -170,9 +166,7 @@ CLAUDE.md and `.mcp.json`). `codn` runs `bin/codex-neutral` (sets `CODEX_HOME`; 
 `project_root_markers = [".agent-workspace"]`, so the workspace AGENTS.md, `.agents/skills` and
 `.codex/config.toml` apply in nested git repos; in repos outside a workspace the project root is then the
 cwd). `shell/common.sh` defines both aliases when the `neutral` workspace is selected.
-Switch the Unity MCP to AnkleBreaker with
-`codn -c mcp_servers.unity_anklebreaker.enabled=true -c mcp_servers.unity_coplay.enabled=false`; in
-Claude toggle it with `/mcp`. The `game-loop` skill triggers on game-building requests, or explicitly via
+The `game-loop` skill triggers on game-building requests, or explicitly via
 `$game-loop`. Yolo mode lives in the games workspace config and applies to private game projects only.
 
 The local fal.ai asset MCP reads an environment/file key (above), or the macOS Keychain item
@@ -189,7 +183,7 @@ Local audio for the agent: `game-sfx` / `game-music` in `~/.local/bin` (models u
 installs the plugin set. In T3 Code the provider instances `codex_games` and `claude_games` keep their
 ids, show as "neutral" and use `homePath` `~/.codex-neutral` / `~/.claude-neutral` in
 `~/.t3/userdata/settings.json`; the Claude one uses `binaryPath: ~/.local/bin/claude-neutral` and no
-`launchArgs`. OpenCode stays a global games home.
+`launchArgs`.
 
 To add another workspace, create `agents/<name>/` with the same layout and add
 `link_workspace "$A/<name>" <root>` plus its skill links to `install.sh`.
