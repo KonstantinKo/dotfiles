@@ -152,7 +152,7 @@ trusts the root in Codex. Skills are linked into `<root>/.agents/skills` (Codex)
 `<root>/.claude/skills` (Claude). Everything in the root is a symlink into dotfiles.
 
 The games workspace is `<projects root>/other/games` (`~/projects/other/games`), sourced from
-`agents/games/`: `AGENTS.md`, `CLAUDE.md` (Codex→Claude model names), `claude/{settings.json,mcp.json}`,
+`agents/games/`: `AGENTS.md`, `CLAUDE.md`, `claude/{settings.json,mcp.json}`,
 `codex/config.toml` (MCPs plus yolo `approval_policy = "never"` / `sandbox_mode = "danger-full-access"`),
 `bin/fal-mcp-codg`, own `skills/` (`game-loop`, `asset-pipeline`, `concept-to-reality`, same-name
 `prompts/` reach only OpenCode commands) and `vendor.txt` (Unity-Technologies/skills: unity-cli, ui,
