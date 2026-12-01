@@ -1,4 +1,6 @@
 """Installer contracts exercised in disposable homes, without network access."""
+from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -69,6 +71,44 @@ class InstallTests(unittest.TestCase):
         self.install()
         self.assertIn('# local edit', config.read_text())
         self.assertEqual(auth.read_text(), 'private auth sentinel')
+
+    def test_antigravity_seeds_defaults_and_preserves_local_settings(self):
+        config = self.home / '.gemini/config'
+        t3 = self.home / '.t3/userdata/settings.json'
+        t3.parent.mkdir(parents=True)
+        other = {'driver': 'codex', 'enabled': True}
+        t3.write_text(json.dumps({'providerInstances': {'codex': other}, 'defaultTheme': 'dark'}))
+
+        self.install('--workspaces', 'personal')
+        self.assertFalse(config.exists())
+        runtime = t3.parent / 'server-runtime.json'
+        runtime.write_text(json.dumps({'pid': os.getpid()}))
+        original_settings = t3.read_bytes()
+        self.install('--workspaces', 'personal,antigravity')
+        self.assertEqual(t3.read_bytes(), original_settings)
+        runtime.unlink()
+
+        self.install()
+        self.assertTrue(json.loads((config / 'config.json').read_text())['plugins']['swarm']['enabled'])
+        mcp = config / 'mcp_config.json'
+        self.assertEqual(json.loads(mcp.read_text())['mcpServers']['unityMCP']['command'], 'uvx')
+        settings = json.loads(t3.read_text())
+        self.assertEqual(settings['defaultTheme'], 'dark')
+        self.assertEqual(settings['providerInstances']['codex'], other)
+        self.assertEqual(settings['providerInstances']['antigravity']['driver'], 'antigravity')
+
+        profile = t3.parent / 'providers/antigravity' / sha256(b'antigravity').hexdigest()
+        profile_config = profile / 'config/config.json'
+        self.assertEqual(profile_config.read_bytes(), (config / 'config.json').read_bytes())
+
+        settings['providerInstances']['antigravity']['enabled'] = False
+        t3.write_text(json.dumps(settings))
+        mcp.write_text('{}')
+        profile_config.write_text('{}')
+        self.install()
+        self.assertEqual(json.loads(t3.read_text()), settings)
+        self.assertEqual(mcp.read_text(), '{}')
+        self.assertEqual(profile_config.read_text(), '{}')
 
     def test_skill_selection_updates_only_managed_links(self):
         self.install('--workspaces', 'games')

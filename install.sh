@@ -9,6 +9,7 @@
 #   work/<tool>/  one harness only (claude | codex | cursor)
 #   neutral/  ~/.claude-neutral, ~/.codex-neutral: harness preferences only
 #   games/    games workspace folder (<projects>/other/games)
+#   antigravity/ Google Antigravity and its T3 Code provider
 #   creative/ Blender skills for game homes and video projects
 #   video/    general video skills; video/backlot/ adds the optional Backlot workflow
 set -euo pipefail
@@ -44,7 +45,7 @@ while [ $# -gt 0 ]; do
       shift 2 ;;
     --offline) DOTFILES_OFFLINE=1; shift ;;
     --help)
-      echo 'Usage: ./install.sh [--workspaces work,neutral,games,creative,video,personal] [--projects-root PATH] [--exclude-skills name,...] [--offline]'
+      echo 'Usage: ./install.sh [--workspaces work,neutral,games,creative,video,personal,antigravity] [--projects-root PATH] [--exclude-skills name,...] [--offline]'
       exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
@@ -54,7 +55,7 @@ if [ -z "$DOTFILES_WORKSPACES" ]; then
   else DOTFILES_WORKSPACES=neutral,games,creative,video,personal; fi
 fi
 for workspace in ${DOTFILES_WORKSPACES//,/ }; do
-  case "$workspace" in work|neutral|games|creative|video|personal) ;;
+  case "$workspace" in work|neutral|games|creative|video|personal|antigravity) ;;
     *) echo "unknown workspace: $workspace" >&2; exit 2 ;;
   esac
 done
@@ -196,6 +197,14 @@ prepare_directory "$HOME/.agents" "$A"
 safe_symlink "$A/AGENTS.md" "$HOME/.agents/AGENTS.md"
 if selected work; then safe_symlink "$A/work/commands" "$HOME/.agents/commands"; fi
 for tool in "$DOTFILES"/bin/*; do safe_symlink "$tool" "$HOME/.local/bin/$(basename "$tool")"; done
+
+if selected antigravity; then
+  seed_once "$A/antigravity/config.json" "$HOME/.gemini/config/config.json"
+  seed_once "$A/antigravity/mcp_config.json" "$HOME/.gemini/config/mcp_config.json"
+  if [ -f "$HOME/.t3/userdata/settings.json" ]; then
+    python3 "$A/antigravity/install-t3-provider.py"
+  fi
+fi
 
 if selected work; then
 # --- instruction files ---

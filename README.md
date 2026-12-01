@@ -104,6 +104,23 @@ above, mode 600/400 required), then their existing macOS Keychain item. Games us
 `fal.ai (codg)` / `$USER`; Backlot uses `fal-api` / `FAL_KEY`. Existing Mac Keychain enrollment
 continues to work. Company tokens and npm package credentials are unnecessary on omini.
 
+### Antigravity
+
+Append `antigravity` to the machine's workspace list and rerun `./install.sh --workspaces`
+with that list. To include it on Omini, use `games,creative,video,personal,antigravity`.
+This seeds Swarm and the Unity MCP in `~/.gemini/config/`, preserving existing files.
+The Unity MCP uses `uvx` from PATH and expects `mcpforunityserver==10.2.0` in the local
+uv cache and a running Unity bridge. On Omarchy, install the CLI with
+`mise install antigravity-cli` and start it with `agy`. The desktop app and CLI are
+also available from [Google](https://antigravity.google/download). Herdr users can
+register the session hook with `herdr integration install antigravity-cli`.
+
+If T3 Code has created `~/.t3/userdata/settings.json`, Python 3 seeds Swarm in the default
+Antigravity profile. Keep the T3 backend stopped throughout the install to also register the
+provider. With T3 running, add Antigravity under **Settings → Providers**. Use that
+panel to install the managed runtime and sign in separately on each machine. T3 Code
+uses a private Antigravity profile with its own MCPs and credentials.
+
 ### Verification
 
 ```bash

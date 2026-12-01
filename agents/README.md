@@ -10,6 +10,7 @@ The folder an item lives in says where `make` links it. Nothing else decides.
 | `work/claude/`, `work/codex/`, `work/cursor/` | that one harness |
 | `neutral/` | `~/.codex-neutral`, `~/.claude-neutral`: harness preferences only (linked `claude/settings.json`, seeded `codex/config.toml`); no instructions, skills or MCPs |
 | `games/` | games workspace folder `~/projects/other/games` (marked by `.agent-workspace`; AGENTS.md, CLAUDE.md, skills, MCP and project configs linked in) |
+| `antigravity/` | Google Antigravity user defaults and the T3 Code provider template |
 | `creative/` | Blender skill linked into the games workspace and video projects |
 | `video/` | general skills for projects under `~/projects/video/`; `video/backlot/` holds the optional Backlot workflow, linked only under `~/projects/video/backlot/`. No agent home. |
 
