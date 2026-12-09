@@ -15,8 +15,7 @@ if dotfiles_workspace neutral; then
   alias codn='codex-neutral'
 fi
 if dotfiles_workspace work; then
-  export CLAUDE_PLUGIN_DATA="$HOME/.local/state/dsa"
-  alias cla='claude --dangerously-load-development-channels=plugin:dsa@dsa-local'
-  alias clax='CLAUDE_CONFIG_DIR=$HOME/.claude-di claude --dangerously-load-development-channels=plugin:dsa@dsa-local'
+  alias cla='claude'
+  alias clax='CLAUDE_CONFIG_DIR=$HOME/.claude-di claude'
   alias codx='CODEX_HOME=$HOME/.codex-di codex'
 fi

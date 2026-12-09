@@ -127,17 +127,10 @@
     "playwright@claude-plugins-official": true,
     "code-simplifier@claude-plugins-official": true,
     "figma@claude-plugins-official": false,
-    "dsa@dsa-local": true,
     "code-review@claude-plugins-official": true,
     "claude-obsidian@agricidaniel-claude-obsidian": true
   },
   "extraKnownMarketplaces": {
-    "dsa-local": {
-      "source": {
-        "source": "directory",
-        "path": "/Users/konstantin/projects/dsa"
-      }
-    },
     "agricidaniel-claude-obsidian": {
       "source": {
         "source": "github",
